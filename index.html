@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Meme webcam</title>
+<meta name="claude:search" content="A webcam page that recognises hand gestures and facial expressions and covers your face with a matching meme. You start the camera, hold a neutral face for a few seconds, then try 16 gestures. Dark tech demo that shows the tracked hand and face points, the rule that fired and live measurements. Also known as a gesture recognition demo or meme face filter.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Meme webcam</h1>
+  <p>Make a gesture and the matching meme covers your face. Your video is processed in this page and never uploaded.</p>
+</header>
+
+<main>
+  <section class="stage" id="stage" aria-label="Camera view">
+    <!-- Three layers: the video, the points drawn over it, then the meme on top -->
+    <video id="video" playsinline muted></video>
+    <canvas id="points" width="1280" height="720"></canvas>
+    <img id="meme" alt="" hidden>
+
+    <div class="cover" id="cover">
+      <button id="start" class="main">Start camera</button>
+      <p id="status" role="status">Downloads about 32 MB the first time.</p>
+      <div class="load" id="load" hidden><i id="loadbar"></i></div>
+    </div>
+    <p class="banner" id="banner" role="status" hidden></p>
+  </section>
+
+  <aside id="panel">
+    <h2 id="nowName">No gesture yet</h2>
+    <p id="nowRule">When a gesture is recognised, the rule that matched appears here.</p>
+    <div id="meters"></div>
+    <div class="tools">
+      <button id="learn" disabled>Relearn my face</button>
+      <button id="mute" aria-pressed="false">Sound on</button>
+      <button id="stop" disabled>Stop camera</button>
+    </div>
+  </aside>
+</main>
+
+<section class="band">
+  <h2>16 gestures to try</h2>
+  <p>Click one to preview its meme without doing the gesture.</p>
+  <ul id="list"></ul>
+</section>
+
+<section class="band how">
+  <h2>How it works</h2>
+  <ol>
+    <li><b>Webcam</b> The browser gives the page one picture after another.</li>
+    <li><b>Points</b> MediaPipe, a library from Google, finds 478 points on your face, 21 on each hand and 33 on your body.</li>
+    <li><b>Rules</b> Plain if statements compare distances between points. The first rule that matches wins.</li>
+    <li><b>Meme</b> The image is placed over your face and scaled to its size.</li>
+  </ol>
+</section>
+
+<footer>
+  Based on <a href="https://github.com/gazijarin/itsgiving">itsgiving by gazijarin</a> (MIT licence), rewritten for the browser. Tracking by <a href="https://ai.google.dev/edge/mediapipe/solutions/guide">MediaPipe</a> (Apache 2.0).
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

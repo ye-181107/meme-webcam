@@ -1,0 +1,67 @@
+:root {
+  color-scheme: dark;
+  --bg: #17181a; --panel: #232528; --line: #3a3d41;
+  --ink: #eeece6; --soft: #a9adb0; --hot: #ff5b3a;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 Archivo, "Segoe UI", sans-serif; overflow-x: clip; }
+header, main, .band, footer { padding-inline: max(4vw, 16px); }
+header { padding-block: 24px 16px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; }
+h1 { margin: 0; font-size: clamp(30px, 4vw, 42px); line-height: 1.05; font-weight: 700; }
+header p { margin: 0; color: var(--soft); max-width: 62ch; }
+h2 { margin: 0; font-size: 24px; line-height: 1.15; }
+a { color: inherit; }
+
+/* Camera and live read-out, side by side on wide screens */
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding-bottom: 40px; }
+@media (min-width: 900px) { main { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); } }
+
+.stage { position: relative; overflow: hidden; background: #0e0f10; border-radius: 6px; aspect-ratio: 16 / 9; align-self: start; }
+.stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Flip like a mirror. The meme is NOT flipped, so text in it stays readable. */
+.live video, .live canvas { transform: scaleX(-1); }
+#meme { position: absolute; transform: translate(-50%, -50%); }
+.cover { position: absolute; inset: auto 0 0; padding: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.cover p { margin: 0; color: var(--ink); flex: 1 1 200px; }
+.load { flex: 1 0 100%; height: 4px; background: var(--line); }
+.load i { display: block; height: 100%; width: 0; background: var(--hot); }
+.banner { position: absolute; inset: 0 0 auto; margin: 0; padding: 12px 16px; background: var(--hot); color: #17181a; font-weight: 600; }
+
+button { font: inherit; font-weight: 600; min-height: 44px; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--ink); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--hot); outline-offset: 2px; }
+button:disabled { color: var(--soft); cursor: default; opacity: .6; }
+button.main { background: var(--hot); border-color: var(--hot); color: #17181a; font-size: 18px; padding-inline: 24px; }
+
+aside { display: flex; flex-direction: column; gap: 12px; }
+aside h2 { font-size: 30px; }
+aside.on h2 { color: var(--hot); }
+#nowRule { margin: 0; min-height: 4.5em; color: var(--soft); }
+.on #nowRule { color: var(--ink); }
+.meter { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); align-items: center; gap: 12px; padding-block: 5px; font-size: 15px; }
+.meter div { height: 10px; background: var(--panel); border-radius: 2px; }
+.meter i { display: block; height: 100%; width: 0; border-radius: 2px; background: var(--soft); }
+.meter.over i { background: var(--hot); }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+
+.band { padding-block: 40px; background: var(--panel); }
+.band > p { margin: 4px 0 20px; color: var(--soft); }
+#list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+#list button { width: 100%; height: 100%; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; padding: 8px; background: var(--bg); font-weight: 400; font-size: 15px; line-height: 1.35; }
+#list img { width: 72px; height: 72px; object-fit: cover; border-radius: 4px; }
+#list b { display: block; font-size: 16px; }
+#list .on button { border-color: var(--hot); }
+
+.how { background: var(--bg); }
+.how ol { margin: 20px 0 0; padding: 0; list-style: none; display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
+.how li { border-top: 2px solid var(--line); padding-top: 12px; color: var(--soft); }
+.how b { display: block; color: var(--ink); font-size: 20px; }
+footer { padding-block: 20px 32px; color: var(--soft); font-size: 14px; }
+
+/* Phones: before the camera starts, leave room under the picture for the button */
+@media (max-width: 600px) {
+  .stage:not(.live) { aspect-ratio: 1; }
+  .stage:not(.live) canvas { height: auto; }
+  .cover { padding: 16px; }
+}
