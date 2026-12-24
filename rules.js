@@ -16,6 +16,9 @@ export const POSES = [
   { id: 'wink', name: 'Wink', file: 'wink.webp', sound: 'wink.mp3', ms: 160, hold: 15000,
     how: 'Close one eye, keep the other open, and face the camera.',
     rule: 'one eye much more closed than the other AND head facing the camera' },
+  { id: 'middle_finger', name: 'Middle finger', file: 'middle_finger.jpg', ms: 120,
+    how: 'Middle finger up, other fingers closed.',
+    rule: 'middle finger straight AND other 3 fingers closed AND fingertip above its knuckle' },
   { id: 'heart', name: 'Heart hands', file: 'heart.jpg', ms: 120,
     how: 'Both hands: index tips touching, thumb tips touching.',
     rule: 'index tips close AND thumb tips close AND indexes above thumbs' },
@@ -92,7 +95,10 @@ export function readHand(lms, W, H) {
   const straight = [8, 12, 16, 20].map(t => dist(p[0], p[t]) > 1.2 * dist(p[0], p[t - 2]));
   // y grows DOWNWARDS in images, so knuckle.y - tip.y is positive when the tip is higher.
   const rise = p[5][1] - p[8][1], drift = Math.abs(p[8][0] - p[5][0]);
-  return { pts: p, palm: avg([p[0], p[5], p[9], p[13], p[17]]), thumb: p[4], index: p[8], middle: p[12],
+  // Same idea for the middle finger: p[9] is its knuckle, p[12] its tip.
+  const middleUp = straight[1] && !straight[0] && !straight[2] && !straight[3]
+    && p[9][1] - p[12][1] > 1.5 * Math.abs(p[12][0] - p[9][0]);
+  return { pts: p, middleUp, palm: avg([p[0], p[5], p[9], p[13], p[17]]), thumb: p[4], index: p[8], middle: p[12],
     horizontal: dx > 1.5 * dy, vertical: dy > 1.5 * dx,
     open: straight.filter(Boolean).length >= 3,
     pointingUp: straight[0] && !straight[1] && !straight[2] && !straight[3] && rise > 1.5 * drift };
@@ -169,6 +175,7 @@ export function decide({ face, hands, body, m, tongue, motion }) {
   if (body?.elbowsUp && hands.every(nearHead)) return screaming ? 'crashing_out' : 'dance';
 
   for (const h of hands) {
+    if (h.middleUp) return 'middle_finger';
     if (near(h.thumb, face.nose, 0.35) && near(h.index, face.nose, 0.35) && near(h.thumb, h.index, 0.3)) return 'nose_closed';
     if (near(h.index, face.mouth, 0.22) && !near(h.palm, face.mouth, 0.3))
       return m.zLookUp >= Z.lookUp && m.lookUp >= FLOOR.lookUp ? 'thinking' : 'flirty';
