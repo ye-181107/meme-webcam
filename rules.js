@@ -19,6 +19,12 @@ export const POSES = [
   { id: 'middle_finger', name: 'Middle finger', file: 'middle_finger.jpg', ms: 120,
     how: 'Middle finger up, other fingers closed.',
     rule: 'middle finger straight AND other 3 fingers closed AND fingertip above its knuckle' },
+  { id: 'laugh', name: 'Big laugh', file: 'laugh.jpg', ms: 200,
+    how: 'Laugh with a wide smile and your mouth open.',
+    rule: 'smile very wide AND mouth open' },
+  { id: 'salute', name: 'Salute', file: 'salute.jpg', ms: 160,
+    how: 'One flat hand, fingertips touching your temple.',
+    rule: 'one open hand AND fingertip near the side of the forehead' },
   { id: 'heart', name: 'Heart hands', file: 'heart.jpg', ms: 120,
     how: 'Both hands: index tips touching, thumb tips touching.',
     rule: 'index tips close AND thumb tips close AND indexes above thumbs' },
@@ -65,8 +71,8 @@ export const POSES = [
 
 // ---------- Limits (tune these!) ----------
 // Z: how unusual compared with YOUR neutral face. FLOOR: smallest raw value allowed.
-export const Z = { jaw: 6, scream: 3.5, tongueJaw: 3.5, sneer: 4.5, disgust: 14, squint: 4, lookUp: 4 };
-const FLOOR = { jaw: 0.30, scream: 0.18, tongueJaw: 0.18, sneer: 0.06, squint: 0.18, lookUp: 0.25 };
+export const Z = { jaw: 6, scream: 3.5, tongueJaw: 3.5, sneer: 4.5, disgust: 14, squint: 4, lookUp: 4, smile: 5, laughJaw: 3 };
+const FLOOR = { jaw: 0.30, scream: 0.18, tongueJaw: 0.18, sneer: 0.06, squint: 0.18, lookUp: 0.25, smile: 0.5, laughJaw: 0.15 };
 export const LIMIT = { tongue: 0.5, turn: 0.15, motion: 0.035, wink: 0.35 };
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -85,7 +91,7 @@ export function readFace(lms, shapes, W, H) {
   // 0 = facing the camera; further from 0 = head turned.
   expr.turn = (p[1][0] - left[0]) / Math.max(right[0] - left[0], 0.001) - 0.5;
   return { pts: p, w: x1 - x0, h: y1 - y0, center: [(x0 + x1) / 2, (y0 + y1) / 2],
-    nose: p[1], top: p[10], mouth: avg([p[13], p[14]]), eyeY: (p[33][1] + p[263][1]) / 2, expr };
+    nose: p[1], top: p[10], temples: [p[127], p[356]], mouth: avg([p[13], p[14]]), eyeY: (p[33][1] + p[263][1]) / 2, expr };
 }
 
 export function readHand(lms, W, H) {
@@ -142,6 +148,7 @@ export function measure(face, neutral) {
     jaw: e('jawOpen'), zJaw: z('jawOpen'),
     sneer: pair('noseSneer'), zSneer: zPair('noseSneer'),
     squint: Math.max(pair('eyeSquint'), pair('eyeBlink')), zSquint: Math.max(zPair('eyeSquint'), zPair('eyeBlink')),
+    smile: pair('mouthSmile'), zSmile: zPair('mouthSmile'),
     lookUp: pair('eyeLookUp'), zLookUp: zPair('eyeLookUp'),
     // Wink = the difference between the two eyes. In a normal blink both close, so it stays near 0.
     wink: Math.abs((e('eyeBlinkLeft') - (neutral?.mean.eyeBlinkLeft ?? 0)) - (e('eyeBlinkRight') - (neutral?.mean.eyeBlinkRight ?? 0))),
@@ -180,10 +187,12 @@ export function decide({ face, hands, body, m, tongue, motion }) {
     if (near(h.index, face.mouth, 0.22) && !near(h.palm, face.mouth, 0.3))
       return m.zLookUp >= Z.lookUp && m.lookUp >= FLOOR.lookUp ? 'thinking' : 'flirty';
     if (h.pointingUp && !near(h.index, face.mouth, 0.45)) return 'pointing_up';
+    if (hands.length === 1 && h.open && face.temples.some(t => near(h.index, t, 0.3) || near(h.middle, t, 0.3))) return 'salute';
     if (h.open && h.palm[1] < face.nose[1] && Math.abs(h.palm[0] - face.nose[0]) > 0.8 * face.w) return 'hand_up';
   }
 
   if (tongue > LIMIT.tongue) return 'tongue_out';
+  if (m.zSmile >= Z.smile && m.smile >= FLOOR.smile && m.zJaw >= Z.laughJaw && m.jaw >= FLOOR.laughJaw) return 'laugh';
   if (m.zJaw >= Z.jaw && m.jaw >= FLOOR.jaw) return 'open_mouth';
   if (m.wink >= LIMIT.wink && m.eyeClosed >= 0.45 && m.turn < LIMIT.turn) return 'wink';
   if ((m.zSneer >= Z.sneer && m.sneer >= FLOOR.sneer) || m.zDisgust >= Z.disgust) return 'disgusted';
