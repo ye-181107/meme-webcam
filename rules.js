@@ -11,8 +11,8 @@ export const POSES = [
     how: 'Index finger up, other fingers closed, away from your mouth.',
     rule: 'index straight AND other 3 fingers closed AND fingertip above its knuckle' },
   { id: 'thinking', name: 'Thinking', file: 'thinking.jpg', ms: 120,
-    how: 'Fingertip on your lips while your eyes look up.',
-    rule: 'fingertip near mouth AND eyes looking up' },
+    how: 'Put one fingertip on your lips.',
+    rule: 'index fingertip near mouth AND palm further away' },
   { id: 'wink', name: 'Wink', file: 'wink.webp', sound: 'wink.mp3', ms: 160, hold: 15000,
     how: 'Close one eye, keep the other open, and face the camera.',
     rule: 'one eye much more closed than the other AND head facing the camera' },
@@ -46,9 +46,6 @@ export const POSES = [
   { id: 'nose_closed', name: 'Nose closed', file: 'nose_closed.webp', ms: 120,
     how: 'Pinch your nose.',
     rule: 'thumb and index near nose AND near each other' },
-  { id: 'flirty', name: 'Flirty', file: 'flirty.jpg', ms: 120,
-    how: 'Fingertip on your lips, eyes straight ahead.',
-    rule: 'fingertip near mouth AND eyes not looking up' },
   { id: 'hand_up', name: 'Hand up', file: 'hand_up.jpg', ms: 120,
     how: 'Open palm raised beside your head.',
     rule: 'hand open AND above nose AND beside the face' },
@@ -74,8 +71,8 @@ export const POSES = [
 
 // ---------- Limits (tune these!) ----------
 // Z: how unusual compared with YOUR neutral face. FLOOR: smallest raw value allowed.
-export const Z = { jaw: 6, scream: 3.5, tongueJaw: 3.5, sneer: 4.5, disgust: 14, squint: 4, lookUp: 4, smile: 5, laughJaw: 3 };
-const FLOOR = { jaw: 0.30, scream: 0.18, tongueJaw: 0.18, sneer: 0.06, squint: 0.18, lookUp: 0.25, smile: 0.5, laughJaw: 0.15 };
+export const Z = { jaw: 6, scream: 3.5, tongueJaw: 3.5, sneer: 4.5, disgust: 14, squint: 4, smile: 5, laughJaw: 3 };
+const FLOOR = { jaw: 0.30, scream: 0.18, tongueJaw: 0.18, sneer: 0.06, squint: 0.18, smile: 0.5, laughJaw: 0.15 };
 export const LIMIT = { tongue: 0.5, turn: 0.15, motion: 0.035, wink: 0.35 };
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -125,7 +122,7 @@ export function readBody(lms, W, H) {
 // (standard deviation) of each expression, then ask "how many wobbles above normal?" (z-score).
 const TYPICAL = { jawOpen: 0.08, eyeSquintLeft: 0.10, eyeSquintRight: 0.10, eyeBlinkLeft: 0.10, eyeBlinkRight: 0.10,
   noseSneerLeft: 0.03, noseSneerRight: 0.03, browDownLeft: 0.06, browDownRight: 0.06, mouthFrownLeft: 0.05,
-  mouthFrownRight: 0.05, mouthUpperUpLeft: 0.05, mouthUpperUpRight: 0.05, eyeLookUpLeft: 0.10, eyeLookUpRight: 0.10 };
+  mouthFrownRight: 0.05, mouthUpperUpLeft: 0.05, mouthUpperUpRight: 0.05 };
 
 export function learnNeutral(samples) {
   const mean = {}, wobble = {};
@@ -152,7 +149,6 @@ export function measure(face, neutral) {
     sneer: pair('noseSneer'), zSneer: zPair('noseSneer'),
     squint: Math.max(pair('eyeSquint'), pair('eyeBlink')), zSquint: Math.max(zPair('eyeSquint'), zPair('eyeBlink')),
     smile: pair('mouthSmile'), zSmile: zPair('mouthSmile'),
-    lookUp: pair('eyeLookUp'), zLookUp: zPair('eyeLookUp'),
     // Wink = the difference between the two eyes. In a normal blink both close, so it stays near 0.
     wink: Math.abs((e('eyeBlinkLeft') - (neutral?.mean.eyeBlinkLeft ?? 0)) - (e('eyeBlinkRight') - (neutral?.mean.eyeBlinkRight ?? 0))),
     eyeClosed: Math.max(e('eyeBlinkLeft'), e('eyeBlinkRight')),
@@ -190,8 +186,7 @@ export function decide({ face, hands, body, m, tongue, motion }) {
   for (const h of hands) {
     if (h.middleUp) return 'middle_finger';
     if (near(h.thumb, face.nose, 0.35) && near(h.index, face.nose, 0.35) && near(h.thumb, h.index, 0.3)) return 'nose_closed';
-    if (near(h.index, face.mouth, 0.22) && !near(h.palm, face.mouth, 0.3))
-      return m.zLookUp >= Z.lookUp && m.lookUp >= FLOOR.lookUp ? 'thinking' : 'flirty';
+    if (near(h.index, face.mouth, 0.22) && !near(h.palm, face.mouth, 0.3)) return 'thinking';
     if (h.pointingUp && !near(h.index, face.mouth, 0.45)) return 'pointing_up';
     if (hands.length === 1 && h.open && face.temples.some(t => near(h.index, t, 0.3) || near(h.middle, t, 0.3))) return 'salute';
     if (h.open && h.palm[1] < face.nose[1] && Math.abs(h.palm[0] - face.nose[0]) > 0.8 * face.w) return 'hand_up';

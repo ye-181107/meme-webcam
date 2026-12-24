@@ -40,7 +40,7 @@ $('list').addEventListener('click', e => {
 
 // Each bar is full when the value reaches the limit used by the rule.
 const METERS = [
-  ['Mouth open', s => s.m.zJaw / Z.jaw], ['Smile', s => s.m.zSmile / Z.smile], ['Eyes up', s => s.m.zLookUp / Z.lookUp],
+  ['Mouth open', s => s.m.zJaw / Z.jaw], ['Smile', s => s.m.zSmile / Z.smile],
   ['Squint', s => s.m.zSquint / Z.squint], ['Wink', s => s.m.wink / LIMIT.wink], ['Disgust', s => s.m.zDisgust / Z.disgust],
   ['Head turn', s => s.m.turn / LIMIT.turn], ['Tongue', s => s.tongue / LIMIT.tongue],
   ['Hand motion', s => s.motion / LIMIT.motion],
