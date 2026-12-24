@@ -25,6 +25,9 @@ export const POSES = [
   { id: 'salute', name: 'Salute', file: 'salute.jpg', ms: 160,
     how: 'One flat hand, fingertips touching your temple.',
     rule: 'one open hand AND fingertip near the side of the forehead' },
+  { id: 'both_hands_up', name: 'Both hands up', file: 'both_hands_up.jpg', ms: 160,
+    how: 'Both open palms raised, one on each side of your head.',
+    rule: 'two open hands AND both above your mouth AND on opposite sides of the face' },
   { id: 'heart', name: 'Heart hands', file: 'heart.jpg', ms: 120,
     how: 'Both hands: index tips touching, thumb tips touching.',
     rule: 'index tips close AND thumb tips close AND indexes above thumbs' },
@@ -176,6 +179,9 @@ export function decide({ face, hands, body, m, tongue, motion }) {
     if (near(a.palm, face.mouth, 0.6) && near(b.palm, face.mouth, 0.6)) return 'cover_nose';
     const onHead = h => h.palm[1] < face.eyeY && Math.abs(h.palm[0] - face.nose[0]) < 1.1 * face.w && h.palm[1] > face.top[1] - 0.8 * face.h;
     if (onHead(a) && onHead(b) && screaming) return 'crashing_out';
+    const side = h => (h.palm[0] - face.nose[0]) / face.w;      // below 0 = left of the face, above 0 = right
+    const raised = h => h.open && h.palm[1] < face.mouth[1] && Math.abs(side(h)) > 1.1;
+    if (raised(a) && raised(b) && side(a) * side(b) < 0) return 'both_hands_up';
   }
 
   const nearHead = h => Math.abs(h.palm[0] - face.nose[0]) < 1.3 * face.w && h.palm[1] < face.eyeY + 0.3 * face.h;

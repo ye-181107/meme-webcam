@@ -1,6 +1,6 @@
 # Meme webcam
 
-A web page that recognises 20 hand gestures and facial expressions with your webcam and covers your face with the matching meme. The video is processed in the browser and is never uploaded.
+A web page that recognises 21 hand gestures and facial expressions with your webcam and covers your face with the matching meme. The video is processed in the browser and is never uploaded.
 
 **Try it:** https://ye-181107.github.io/meme-webcam/
 
