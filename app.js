@@ -32,15 +32,16 @@ $('list').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   unlockSound();
-  forced = b.dataset.id; forcedUntil = performance.now() + 2500;
-  if (!running) { show(forced); setTimeout(() => { if (!running && performance.now() >= forcedUntil) show(null); }, 2550); }
+  const ms = byId[b.dataset.id].hold ?? 2500;
+  forced = b.dataset.id; forcedUntil = performance.now() + ms;
+  if (!running) { show(forced); setTimeout(() => { if (!running && performance.now() >= forcedUntil) show(null); }, ms + 50); }
   stage.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 
 // Each bar is full when the value reaches the limit used by the rule.
 const METERS = [
   ['Mouth open', s => s.m.zJaw / Z.jaw], ['Eyes up', s => s.m.zLookUp / Z.lookUp],
-  ['Squint', s => s.m.zSquint / Z.squint], ['Disgust', s => s.m.zDisgust / Z.disgust],
+  ['Squint', s => s.m.zSquint / Z.squint], ['Wink', s => s.m.wink / LIMIT.wink], ['Disgust', s => s.m.zDisgust / Z.disgust],
   ['Head turn', s => s.m.turn / LIMIT.turn], ['Tongue', s => s.tongue / LIMIT.tongue],
   ['Hand motion', s => s.motion / LIMIT.motion],
 ];
@@ -311,6 +312,6 @@ function tick() {
     place.y += k * (y - place.y);
     place.h += k * (FACE_SCALE * face.h / H - place.h);
   }
-  if (fired) { holdUntil = now + HOLD_MS; show(fired); }
+  if (fired) { holdUntil = now + (byId[fired].hold ?? HOLD_MS); show(fired); }
   else show(now < holdUntil ? shown : null);
 }

@@ -5,6 +5,7 @@
 // ---------- The gestures ----------
 // To swap a meme: change `file`. `rule` is what the page shows when it fires.
 // `ms` = how long the gesture must last before the meme appears.
+// `hold` = how long the meme stays afterwards (a wink is quick, so its meme waits for the sound).
 export const POSES = [
   { id: 'pointing_up', name: 'Pointing up', file: 'pointing_up.jpg', sound: 'pointing_up.mp3', ms: 120,
     how: 'Index finger up, other fingers closed, away from your mouth.',
@@ -12,6 +13,9 @@ export const POSES = [
   { id: 'thinking', name: 'Thinking', file: 'thinking.jpg', ms: 120,
     how: 'Fingertip on your lips while your eyes look up.',
     rule: 'fingertip near mouth AND eyes looking up' },
+  { id: 'wink', name: 'Wink', file: 'wink.webp', sound: 'wink.mp3', ms: 160, hold: 15000,
+    how: 'Close one eye, keep the other open, and face the camera.',
+    rule: 'one eye much more closed than the other AND head facing the camera' },
   { id: 'heart', name: 'Heart hands', file: 'heart.jpg', ms: 120,
     how: 'Both hands: index tips touching, thumb tips touching.',
     rule: 'index tips close AND thumb tips close AND indexes above thumbs' },
@@ -60,7 +64,7 @@ export const POSES = [
 // Z: how unusual compared with YOUR neutral face. FLOOR: smallest raw value allowed.
 export const Z = { jaw: 6, scream: 3.5, tongueJaw: 3.5, sneer: 4.5, disgust: 14, squint: 4, lookUp: 4 };
 const FLOOR = { jaw: 0.30, scream: 0.18, tongueJaw: 0.18, sneer: 0.06, squint: 0.18, lookUp: 0.25 };
-export const LIMIT = { tongue: 0.5, turn: 0.15, motion: 0.035 };
+export const LIMIT = { tongue: 0.5, turn: 0.15, motion: 0.035, wink: 0.35 };
 
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const avg = pts => [0, 1].map(i => pts.reduce((s, p) => s + p[i], 0) / pts.length);
@@ -133,6 +137,9 @@ export function measure(face, neutral) {
     sneer: pair('noseSneer'), zSneer: zPair('noseSneer'),
     squint: Math.max(pair('eyeSquint'), pair('eyeBlink')), zSquint: Math.max(zPair('eyeSquint'), zPair('eyeBlink')),
     lookUp: pair('eyeLookUp'), zLookUp: zPair('eyeLookUp'),
+    // Wink = the difference between the two eyes. In a normal blink both close, so it stays near 0.
+    wink: Math.abs((e('eyeBlinkLeft') - (neutral?.mean.eyeBlinkLeft ?? 0)) - (e('eyeBlinkRight') - (neutral?.mean.eyeBlinkRight ?? 0))),
+    eyeClosed: Math.max(e('eyeBlinkLeft'), e('eyeBlinkRight')),
     turn: Math.abs(face.expr.turn - (neutral?.mean.turn ?? 0)),
   };
   m.zDisgust = 2 * cap(m.zSneer) + cap(zPair('browDown')) + cap(zPair('mouthFrown')) + cap(zPair('mouthUpperUp'));
@@ -171,6 +178,7 @@ export function decide({ face, hands, body, m, tongue, motion }) {
 
   if (tongue > LIMIT.tongue) return 'tongue_out';
   if (m.zJaw >= Z.jaw && m.jaw >= FLOOR.jaw) return 'open_mouth';
+  if (m.wink >= LIMIT.wink && m.eyeClosed >= 0.45 && m.turn < LIMIT.turn) return 'wink';
   if ((m.zSneer >= Z.sneer && m.sneer >= FLOOR.sneer) || m.zDisgust >= Z.disgust) return 'disgusted';
   if (hands.length && motion > LIMIT.motion) return 'talking_to_wall';
   if (m.turn > LIMIT.turn && m.zSquint >= Z.squint && m.squint >= FLOOR.squint) return 'suspicious';
